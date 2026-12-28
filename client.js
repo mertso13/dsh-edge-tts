@@ -55,7 +55,7 @@ window.__ModuleLoader__.load({
       const stream = ctx.remote.$stream({
         name: 'Read-aloud status',
         open: (signal) => ctx.remote.readAloud.follow(signal),
-        ended: () => new Error('Read-aloud status stream ended'),
+        ended: () => Object.assign(new Error('Read-aloud status stream ended'), { code: 'gateway/carrier-lost' }),
         carrierFailed: down,
       })
       const following = (async () => {
