@@ -1,0 +1,14 @@
+dsh-edge-tts
+Copyright (C) 2026 mertso13
+
+edge.js is a JavaScript port of the Microsoft Edge read-aloud WebSocket
+protocol and its Sec-MS-GEC token derivation from edge-tts
+(https://github.com/rany2/edge-tts). The original Python code and its
+copyright belong to the edge-tts authors (rany2 and contributors). This port
+was written for DeepSeek Harness with changes to streaming, decoding, and
+cancellation. The reference version was edge-tts 7.4.2.
+
+edge-tts is licensed under the GNU Lesser General Public License, version 3.
+This package is distributed under the GNU Lesser General Public License,
+version 3 only. See LICENSE for the LGPLv3 text and COPYING for the GNU GPLv3
+text it incorporates.

@@ -1,0 +1,46 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { audioPayload, secMsGec, splitTurns } from '../edge.js'
+import { resolveOptions } from '../index.js'
+
+function frame(header, audio) {
+  const headerBytes = Buffer.from(header, 'utf8')
+  const length = headerBytes.length + 2
+  return Buffer.concat([Buffer.from([length >> 8, length & 0xff]), headerBytes, Buffer.from('\r\n'), audio])
+}
+
+test('audio payload keeps every MP3 byte, including the frame sync', () => {
+  const audio = Buffer.from([0xff, 0xf3, 0x64, 0xc4, 0x00, 0x00, 0x00, 0x03, 0x48])
+  const payload = audioPayload(frame('X-RequestId:abc\r\nContent-Type:audio/mpeg\r\nPath:audio', audio))
+  assert.deepEqual(payload, audio)
+})
+
+test('non-audio and truncated frames are ignored', () => {
+  assert.equal(audioPayload(frame('Path:audio.metadata', Buffer.from('{}'))), undefined)
+  assert.equal(audioPayload(Buffer.from([0x00, 0x01])), undefined)
+  assert.equal(audioPayload(Buffer.from([0x00, 0x20, 0x41])), undefined)
+  assert.equal(audioPayload(frame('Path:audio', Buffer.alloc(0))), undefined)
+})
+
+test('DRM token matches edge-tts 7.4.2 for a fixed timestamp', () => {
+  assert.equal(
+    secMsGec(1_790_000_000),
+    'D4216A7D3DE0C94F-91D741832FD084A110FDAD52BE2FFA569C6EA5F7D06A9429380A398738F4559A',
+  )
+})
+
+test('long text splits into turns within the byte limit', () => {
+  const text = Array.from({ length: 900 }, (_, i) => `word${i}`).join(' ')
+  const turns = splitTurns(text)
+  assert.ok(turns.length > 1)
+  for (const turn of turns) assert.ok(Buffer.byteLength(turn, 'utf8') <= 4000)
+  assert.equal(turns.join(' '), text)
+})
+
+test('config falls back for invalid prosody and voice ids', () => {
+  const options = resolveOptions({ rate: '+10%', pitch: 'nope', volume: '20%', voices: ['en-US-AriaNeural', 'bad id'] })
+  assert.equal(options.rate, '+10%')
+  assert.equal(options.pitch, '+0Hz')
+  assert.equal(options.volume, '+20%')
+  assert.deepEqual(options.voices, ['en-US-AriaNeural'])
+})

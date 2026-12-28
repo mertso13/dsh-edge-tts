@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Edge voices for read aloud",
+    "description": "Speak assistant replies with Microsoft Edge neural voices instead of DeepSeek cloud speech, without a DeepSeek account or API key. Voice, prosody, and the offered voices can be edited in this plugin's configuration. Spoken text is sent to Microsoft's Edge read-aloud service."
+  }
+}

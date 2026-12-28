@@ -1,0 +1,44 @@
+- id: text-to-speech
+  config:
+    defaultProvider: edge-tts
+- id: text-to-speech-deepseek
+  disabled: true
+- insert:
+    - id: text-to-speech-edge
+      name: dsh-edge-tts
+      config:
+        voices:
+          - en-US-AriaNeural
+          - en-US-GuyNeural
+          - en-GB-HollieNeural
+          - en-GB-OliverNeural
+          - zh-CN-XiaoxiaoNeural
+          - zh-CN-YunxiNeural
+          - tr-TR-EmelNeural
+          - tr-TR-AhmetNeural
+          - ar-SA-ZariyahNeural
+          - ar-SA-HamedNeural
+          - de-DE-TanjaNeural
+          - de-DE-ChristophNeural
+          - es-ES-ElviraNeural
+          - es-ES-AlvaroNeural
+          - fr-FR-YvetteNeural
+          - fr-FR-YvesNeural
+          - hi-IN-SwaraNeural
+          - hi-IN-MadhurNeural
+          - id-ID-GadisNeural
+          - id-ID-ArdiNeural
+          - it-IT-IsabellaNeural
+          - it-IT-DiegoNeural
+          - ja-JP-NanamiNeural
+          - ja-JP-KeitaNeural
+          - ko-KR-SunHiNeural
+          - ko-KR-InJoonNeural
+          - pt-BR-FranciscaNeural
+          - pt-BR-AntonioNeural
+          - ru-RU-SvetlanaNeural
+          - ru-RU-DmitryNeural
+        rate: '+0%'
+        pitch: '+0Hz'
+        volume: '+0%'
+        idleTimeoutMs: 30000
