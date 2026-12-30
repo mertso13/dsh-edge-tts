@@ -49,7 +49,7 @@ const DEFAULT_VOICES = [
 const MAX_CHARACTERS = 5000
 const DEFAULT_IDLE_TIMEOUT_MS = 30_000
 const PROSODY_RATE = /^[+-]?\d+(?:\.\d+)?%$/
-const PROSODY_PITCH = /^[+-]?\d+(?:\.\d+)?Hz$/
+const PROSODY_PITCH = /^[+-]?\d+(?:\.\d+)?(?:%|Hz)$/
 
 /** Live settings edited from the bundle's Settings page; every field is volatile. */
 export const Config = z.object({

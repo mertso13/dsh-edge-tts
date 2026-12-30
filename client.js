@@ -8,7 +8,7 @@ window.__ModuleLoader__.load({
     const TTS_ROW = 'text-to-speech-edge'
 
     const en = {
-      hint: 'Changes apply to the next spoken segment. Rate and volume use percentages such as +10% or -20%; pitch uses values such as +0Hz or -10Hz. The voice is shared with the official read-aloud settings.',
+      hint: 'Changes apply to the next spoken segment. Rate and volume use percentages such as +10% or -20%; pitch uses percentages or Hz, such as +20%, -50%, +0Hz, or -10Hz. The voice is shared with the official read-aloud settings.',
       voice: 'Voice',
       rate: 'Rate',
       pitch: 'Pitch',
@@ -17,7 +17,7 @@ window.__ModuleLoader__.load({
       saving: 'Saving…',
       saved: 'Saved',
       failed: 'Could not save. Check the value and try again.',
-      invalid: 'Use +10% / -10% for rate and volume, and +0Hz / -10Hz for pitch.',
+      invalid: 'Use +10% / -10% for rate and volume, and +20% / -50% or +0Hz / -10Hz for pitch.',
       voiceFailed: 'The voice was not saved. Try again in a moment.',
       unavailable: 'Edge speech settings are not available right now.',
       loading: 'Loading speech settings…',
@@ -42,7 +42,7 @@ window.__ModuleLoader__.load({
     ].join('\n')
 
     const RATE = /^[+-]?\d+(?:\.\d+)?%$/
-    const PITCH = /^[+-]?\d+(?:\.\d+)?Hz$/
+    const PITCH = /^[+-]?\d+(?:\.\d+)?(?:%|Hz)$/
 
     function observeStatus(ctx) {
       let value = { state: 'unavailable' }

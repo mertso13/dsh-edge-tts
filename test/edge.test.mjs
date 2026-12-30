@@ -96,9 +96,11 @@ test('config falls back for invalid prosody and voice ids', () => {
   assert.deepEqual(options.voices, ['en-US-AriaNeural'])
 })
 
-test('prosody fields reject the other unit', () => {
+test('prosody fields validate their units', () => {
   const options = resolveOptions({ rate: '+10Hz', pitch: '+20%', volume: '-5Hz' })
   assert.equal(options.rate, '+0%')
-  assert.equal(options.pitch, '+0Hz')
+  assert.equal(options.pitch, '+20%')
   assert.equal(options.volume, '+0%')
+  assert.equal(resolveOptions({ pitch: '-50%' }).pitch, '-50%')
+  assert.equal(resolveOptions({ pitch: '+10Hz' }).pitch, '+10Hz')
 })
