@@ -208,11 +208,16 @@ export function splitTurns(text, maxBytes = MAX_TURN_BYTES) {
     const escaped = escapeXml(ch)
     const size = Buffer.byteLength(escaped, 'utf8')
     if (chunkBytes + size > maxBytes && chunk.length > 0) {
-      let cut = Math.max(chunk.lastIndexOf('\n'), chunk.lastIndexOf(' '))
-      if (cut <= 0) { flush(chunk); chunk = ''; chunkBytes = 0 } else {
+      const cut = Math.max(chunk.lastIndexOf('\n'), chunk.lastIndexOf(' '))
+      if (cut > 0) {
         flush(chunk.slice(0, cut))
         chunk = chunk.slice(cut + 1)
         chunkBytes = Buffer.byteLength(chunk, 'utf8')
+      }
+      if (chunkBytes + size > maxBytes) {
+        flush(chunk)
+        chunk = ''
+        chunkBytes = 0
       }
     }
     chunk += escaped

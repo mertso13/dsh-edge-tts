@@ -42,6 +42,12 @@ test('long text splits into turns within the byte limit', () => {
   assert.equal(turns.join(' '), text)
 })
 
+test('whitespace cut keeps escaped turn within the byte limit', () => {
+  const text = 'a ' + 'x'.repeat(3997) + '&'
+  const turns = splitTurns(text)
+  for (const turn of turns) assert.ok(Buffer.byteLength(turn, 'utf8') <= 4000)
+})
+
 test('config falls back for invalid prosody and voice ids', () => {
   const options = resolveOptions({ rate: '+10%', pitch: 'nope', volume: '20%', voices: ['en-US-AriaNeural', 'bad id'] })
   assert.equal(options.rate, '+10%')
