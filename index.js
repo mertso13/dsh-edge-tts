@@ -47,7 +47,8 @@ const DEFAULT_VOICES = [
 ]
 const MAX_CHARACTERS = 5000
 const DEFAULT_IDLE_TIMEOUT_MS = 30_000
-const PROSODY = /^[+-]?\d+(?:\.\d+)?(?:%|Hz)$/
+const PROSODY_RATE = /^[+-]?\d+(?:\.\d+)?%$/
+const PROSODY_PITCH = /^[+-]?\d+(?:\.\d+)?Hz$/
 
 /** Live settings edited from the bundle's Settings page; every field is volatile. */
 export const Config = z.object({
@@ -62,10 +63,10 @@ function live(value) {
   return value !== null && typeof value === 'object' && typeof value.get === 'function' ? value.get() : value
 }
 
-function prosody(value, fallback) {
+function prosody(value, fallback, unit) {
   if (typeof value !== 'string') return fallback
   const trimmed = value.replace(/\s+/g, '')
-  if (!PROSODY.test(trimmed)) return fallback
+  if (!unit.test(trimmed)) return fallback
   return /^[+-]/.test(trimmed) ? trimmed : `+${trimmed}`
 }
 
@@ -81,9 +82,9 @@ export function resolveOptions(config = {}) {
     : DEFAULT_IDLE_TIMEOUT_MS
   return {
     voices: voices.length > 0 ? voices : [...DEFAULT_VOICES],
-    rate: prosody(live(config.rate), '+0%'),
-    pitch: prosody(live(config.pitch), '+0Hz'),
-    volume: prosody(live(config.volume), '+0%'),
+    rate: prosody(live(config.rate), '+0%', PROSODY_RATE),
+    pitch: prosody(live(config.pitch), '+0Hz', PROSODY_PITCH),
+    volume: prosody(live(config.volume), '+0%', PROSODY_RATE),
     idleTimeoutMs,
   }
 }
