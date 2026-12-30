@@ -289,6 +289,11 @@ function toPcm16(samples) {
   return out
 }
 
+export function toSynthesisFailure(error) {
+  if (error instanceof SynthesisFailure) return error
+  return new SynthesisFailure('service-unavailable', `Edge speech synthesis failed: ${error?.message ?? error}`, { cause: error })
+}
+
 function abortReason(signal) {
   return signal.reason ?? new DOMException('The operation was aborted', 'AbortError')
 }
@@ -451,8 +456,7 @@ async function* speakTurn(escapedText, voice, options, signal, retryOnForbidden 
     }
   } catch (error) {
     if (signal.aborted) throw abortReason(signal)
-    if (error instanceof SpeechSynthesisError) throw error
-    throw new SynthesisFailure('service-unavailable', `Edge speech synthesis failed: ${error?.message ?? error}`, { cause: error })
+    throw toSynthesisFailure(error)
   } finally {
     signal.removeEventListener('abort', onAbort)
     closeSocket()

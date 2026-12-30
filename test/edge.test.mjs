@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { audioPayload, secMsGec, splitTurns } from '../edge.js'
+import { audioPayload, secMsGec, splitTurns, SynthesisFailure, toSynthesisFailure } from '../edge.js'
 import { resolveOptions } from '../index.js'
 
 function frame(header, audio) {
@@ -32,6 +32,15 @@ test('DRM token matches edge-tts 7.4.2 for a fixed timestamp', () => {
     secMsGec(1_790_000_000),
     'D4216A7D3DE0C94F-91D741832FD084A110FDAD52BE2FFA569C6EA5F7D06A9429380A398738F4559A',
   )
+})
+
+test('existing SynthesisFailure codes are preserved, other errors are wrapped', () => {
+  const timeout = new SynthesisFailure('timeout', 'no audio')
+  assert.equal(toSynthesisFailure(timeout), timeout)
+  const wrapped = toSynthesisFailure(new Error('boom'))
+  assert.ok(wrapped instanceof SynthesisFailure)
+  assert.equal(wrapped.code, 'service-unavailable')
+  assert.equal(wrapped.cause.message, 'boom')
 })
 
 test('long text splits into turns within the byte limit', () => {
