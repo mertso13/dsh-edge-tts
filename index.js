@@ -4,7 +4,8 @@
  * service and decodes the returned MP3 to 24 kHz 16-bit mono PCM.
  */
 import z from '@deepseek-ai/schemastery'
-import { synthesizeEdge, SAMPLE_RATE } from './edge.js'
+import { SpeechSynthesisError } from '@deepseek-ai/dsh-text-to-speech'
+import { synthesizeEdge, SAMPLE_RATE, SynthesisFailure } from './edge.js'
 
 export const name = 'text-to-speech-edge'
 export const inject = ['textToSpeech']
@@ -105,6 +106,17 @@ export function apply(ctx, config = {}) {
       maxCharacters: MAX_CHARACTERS,
       get voices() { return resolveOptions(config).voices },
     },
-    synthesize: (input, signal) => synthesizeEdge(input, resolveOptions(config), signal),
+    synthesize: async function* (input, signal) {
+      try {
+        yield* synthesizeEdge(input, resolveOptions(config), signal)
+      } catch (error) {
+        if (!(error instanceof SynthesisFailure)) throw error
+        throw new SpeechSynthesisError(
+          error.code,
+          error.message,
+          error.cause === undefined ? undefined : { cause: error.cause },
+        )
+      }
+    },
   }), 'text-to-speech-edge: provider')
 }

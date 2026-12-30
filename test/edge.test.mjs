@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { SpeechSynthesisError } from '@deepseek-ai/dsh-text-to-speech'
 import { audioPayload, secMsGec, splitTurns, SynthesisFailure, toSynthesisFailure } from '../edge.js'
-import { resolveOptions } from '../index.js'
+import { apply, resolveOptions } from '../index.js'
 
 function frame(header, audio) {
   const headerBytes = Buffer.from(header, 'utf8')
@@ -41,6 +42,36 @@ test('existing SynthesisFailure codes are preserved, other errors are wrapped', 
   assert.ok(wrapped instanceof SynthesisFailure)
   assert.equal(wrapped.code, 'service-unavailable')
   assert.equal(wrapped.cause.message, 'boom')
+})
+
+test('provider boundary rejects with SpeechSynthesisError and keeps the code', async () => {
+  let provider
+  apply({
+    effect: (fn) => fn(),
+    textToSpeech: { register: (registered) => { provider = registered } },
+  })
+  const stream = provider.synthesize({ text: '   ', voice: 'en-US-AriaNeural' }, new AbortController().signal)
+  await assert.rejects(
+    async () => { for await (const chunk of stream) void chunk },
+    (error) => error instanceof SpeechSynthesisError
+      && error.name === 'SpeechSynthesisError'
+      && error.code === 'text-rejected',
+  )
+})
+
+test('provider boundary keeps abort errors as abort errors', async () => {
+  let provider
+  apply({
+    effect: (fn) => fn(),
+    textToSpeech: { register: (registered) => { provider = registered } },
+  })
+  const controller = new AbortController()
+  controller.abort()
+  const stream = provider.synthesize({ text: 'hello', voice: 'en-US-AriaNeural' }, controller.signal)
+  await assert.rejects(
+    async () => { for await (const chunk of stream) void chunk },
+    (error) => !(error instanceof SpeechSynthesisError) && error.name === 'AbortError',
+  )
 })
 
 test('long text splits into turns within the byte limit', () => {

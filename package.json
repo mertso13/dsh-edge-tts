@@ -47,6 +47,12 @@
     "mpg123-decoder": "^1.0.3",
     "ws": "^8.18.0"
   },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-text-to-speech": "^0.4.0-rc.1"
+  },
+  "devDependencies": {
+    "@deepseek-ai/dsh-text-to-speech": "0.4.0-rc.2"
+  },
   "engines": {
     "dsh": "^0.4.0-rc.1"
   },
