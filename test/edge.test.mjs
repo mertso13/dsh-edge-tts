@@ -22,6 +22,11 @@ test('non-audio and truncated frames are ignored', () => {
   assert.equal(audioPayload(frame('Path:audio', Buffer.alloc(0))), undefined)
 })
 
+test('regional Edge voices survive config validation', () => {
+  const voices = ['zh-CN-liaoning-XiaobeiNeural', 'zh-CN-shaanxi-XiaoniNeural', 'en-US-AriaNeural']
+  assert.deepEqual(resolveOptions({ voices }).voices, voices)
+})
+
 test('DRM token matches edge-tts 7.4.2 for a fixed timestamp', () => {
   assert.equal(
     secMsGec(1_790_000_000),

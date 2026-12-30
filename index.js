@@ -11,6 +11,7 @@ export const inject = ['textToSpeech']
 
 /** Provider registration id; the bundle patch selects it as `textToSpeech.defaultProvider`. */
 export const PROVIDER_ID = 'edge-tts'
+const VOICE_ID = /^[A-Za-z]{2,3}-[A-Za-z]{2,4}(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]+Neural$/
 
 const DEFAULT_VOICES = [
   'en-US-AriaNeural',
@@ -47,7 +48,6 @@ const DEFAULT_VOICES = [
 const MAX_CHARACTERS = 5000
 const DEFAULT_IDLE_TIMEOUT_MS = 30_000
 const PROSODY = /^[+-]?\d+(?:\.\d+)?(?:%|Hz)$/
-const VOICE_ID = /^[A-Za-z]{2,3}-[A-Za-z]{2,4}-[A-Za-z0-9]+Neural$/
 
 /** Live settings edited from the bundle's Settings page; every field is volatile. */
 export const Config = z.object({
